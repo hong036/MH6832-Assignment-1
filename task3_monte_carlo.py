@@ -59,8 +59,8 @@ def main():
         print(f"Exploration reference epsilon={eps:.2f}: gap={v[S0]-reference[S0]:.5f}",flush=True)
     pilot=test(FEAS.argmax(axis=1),.2,2026,1000); print('Pilot (1000, epsilon=.2):',pilot,flush=True)
     fig,ax=plt.subplots(figsize=(6,2.2)); results=[]
-    for label,seed,eps,es in [('Exploring starts',101,0,True),('epsilon=0.05',102,.05,False),('epsilon=0.20',103,.2,False)]:
-        g,gaps,choices=train(seed,eps,es,r,t,v[S0]); results.append(g); print(label,'gaps',gaps,'choices',choices,flush=True); ax.plot(CHECKPOINTS,gaps,'o-',label=label)
+    for label,seed,eps,es in [('Exploring starts',101,0,True),(r'$\varepsilon$=0.05',102,.05,False),(r'$\varepsilon$=0.20',103,.2,False)]:
+        g,gaps,choices=train(seed,eps,es,r,t,v[S0]); results.append(g); print(label.replace(r'$\varepsilon$','epsilon'),'gaps',gaps,'choices',choices,flush=True); ax.plot(CHECKPOINTS,gaps,'o-',label=label)
     ax.set(xscale='log',xlabel='Training episodes (log scale)',ylabel='Optimality gap'); ax.grid(alpha=.25); ax.legend(fontsize=8); fig.tight_layout(); fig.savefig('exploration_sensitivity.pdf'); plt.close(fig)
     print('Test ES',test(results[0],0,201),flush=True); print('Test epsilon=.05',test(results[1],.05,202),flush=True)
 if __name__=='__main__': main()

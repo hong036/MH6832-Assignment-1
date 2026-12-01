@@ -2,9 +2,9 @@
 
 ## Setup
 
-Tested with Python 3.14.10 on Windows (Command Prompt), NumPy 2.3.5 and Matplotlib 3.10.8. Download or clone the repository, extract it if needed, and open a terminal in the repository root (the folder containing `market.py` and `requirements.txt`). All commands below are run from that folder. No external data or network access is required after installing dependencies.
+Recommended Python versions: 3.11–3.14 (NumPy 2.3.5 and Matplotlib 3.10.8, pinned in `requirements.txt`). Tested successfully with Python 3.14.10 on Windows (Command Prompt). Download or clone the repository, extract it if needed, and open a terminal in the repository root (the folder containing `market.py` and `requirements.txt`). All commands below are run from that folder. No external data or network access is required after installing dependencies.
 
-Choose the setup commands for your operating system. Install Python 3.14 first if necessary.
+Choose the setup commands for your operating system. Install Python 3.14 if necessary. If using another version within the recommended range, replace `3.14` in the commands below with your installed version (e.g. `py -3.13` on Windows or `python3.13` on macOS/Linux).
 
 ### Windows (Command Prompt)
 
@@ -32,7 +32,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The PowerShell and macOS/Linux setup alternatives have not been independently tested.
+The Windows Command Prompt setup has been verified. The PowerShell, macOS and Linux alternatives are provided for convenience but have not been independently verified in this review.
 
 ## Reproduce results
 
@@ -42,13 +42,13 @@ python task2_policy_iteration.py
 python task3_monte_carlo.py
 ```
 
-Run each independently; Task 3 computes its own policy-iteration benchmark and does not depend on output from Task 1 or 2. Matplotlib uses a non-interactive backend. Each script overwrites its corresponding figure in the repository root and prints its numerical results to the console. Task 3 runs 150,000 training episodes and may take several minutes depending on hardware.
+Run each independently; Task 3 computes its own policy-iteration benchmark and does not depend on output from Task 1 or 2. Matplotlib uses a non-interactive backend. Each script overwrites its corresponding figure in the repository root and prints its numerical results to the console. Task 3 runs 150,000 training episodes and 21,000 test/pilot episodes; runtime depends on the hardware.
 
-| Command | Method | Output |
+| Task | Method | Output |
 |---|---|---|
 | Task 1 | Synchronous Bellman optimality updates, starting at zero | `value_iteration.pdf`; final value, greedy portfolio, sweep count and portfolio moments |
 | Task 2 | Exact linear-system evaluation followed by greedy improvement | `policy_iteration.pdf`; policy-round values, selected portfolio histories and comparison with Task 1 |
-| Task 3 | First-visit MC control, exploring starts and two fixed epsilon policies | `exploration_sensitivity.pdf`; checkpoint gaps and greedy choices, pilot and fresh exit statistics |
+| Task 3 | First-visit MC control, exploring starts and two fixed epsilon policies | `exploration_sensitivity.pdf`; checkpoint gaps and greedy choices, exploration reference gaps, pilot and fresh exit statistics |
 
 ## Model and reproducibility
 `market.py` defines the common 10-stock market, 40-state wealth grid, four portfolios and utility parameters. Returns are independent across stocks and weeks. Dollar holdings and percentage returns give integer-cent wealth increments, so exit and floor projection are exact even at grid boundaries; the reward uses unprojected wealth. Terminal continuation values are zero. Tasks 1 and 2 enumerate all 1,024 joint outcomes. Task 3 samples independent Bernoulli returns rather than using the enumerated transition probabilities for training. The transition model is used only for exact checkpoint evaluation, the benchmark and the additional exploration reference calculations, not for Monte Carlo training.
