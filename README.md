@@ -52,8 +52,16 @@ Run each independently; Task 3 computes its own policy-iteration benchmark and d
 
 ### Optional verification
 
+Standard verification:
+
 ```sh
 python verify_results.py
+```
+
+Alternatively, run full verification, which includes
+the standard checks and repeats the Monte Carlo experiments:
+
+```sh
 python verify_results.py --full
 ```
 
@@ -61,6 +69,17 @@ python verify_results.py --full
 
 ## Model and reproducibility
 `market.py` defines the common 10-stock market, 40-state wealth grid, four portfolios and utility parameters. Returns are independent across stocks and weeks. Dollar holdings and percentage returns give integer-cent wealth increments, so exit and floor projection are exact even at grid boundaries; the reward uses unprojected wealth. Terminal continuation values are zero. Tasks 1 and 2 enumerate all 1,024 joint outcomes. Task 3 samples independent Bernoulli returns rather than using the enumerated transition probabilities for training. The transition model is used only for exact checkpoint evaluation, the benchmark and the additional exploration reference calculations, not for Monte Carlo training.
+
+| Market parameter | Value |
+|---|---|
+| Number of stocks | 10 |
+| Lower wealth boundary | 80 |
+| Initial wealth | 100 |
+| Upper wealth boundary | 120 |
+| Wealth grid | Integers from 80 to 119 |
+| Risk aversion (alpha) | 0.01 |
+| Weekly discount factor (gamma) | 0.95 |
+| Joint weekly return outcomes | 1,024 |
 
 Portfolio A invests $4 per stock, B invests $8 per stock, C invests $16 in each of stocks 6–10, and D invests $20 in each of stocks 6–10. Feasibility is determined by current wealth. Initial policy for Task 2 chooses the last feasible portfolio; ties within 1e-12 retain the current action. Task 1 stops at a maximum sweep difference of 1e-10. Task 3 initializes action values to zero and selects the first feasible action in menu order on a tie; its starting policies are deterministic A for exploring starts (ES) and epsilon-greedy around A for the other runs. ES samples uniformly from all feasible state-action pairs; epsilon runs start at $100. Only first visits are used in sample mean updates. Episodes end at exit without an artificial time limit. The action and market random streams use NumPy's default_rng with seeds s and s+10000, respectively. Training seeds are 101, 102 and 103; pilot seed 2026; fresh test seeds 201 and 202. Checkpoints: 100, 1000, 5000, 10000, 50000. The two epsilon values are .05 and .20. Fresh evaluation uses 10,000 episodes per policy; checkpoint evaluation uses the exact frozen policy including exploration.
 
