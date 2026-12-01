@@ -50,6 +50,15 @@ Run each independently; Task 3 computes its own policy-iteration benchmark and d
 | Task 2 | Exact linear-system evaluation followed by greedy improvement | `policy_iteration.pdf`; policy-round values, selected portfolio histories and comparison with Task 1 |
 | Task 3 | First-visit MC control, exploring starts and two fixed epsilon policies | `exploration_sensitivity.pdf`; checkpoint gaps and greedy choices, exploration reference gaps, pilot and fresh exit statistics |
 
+### Optional verification
+
+```sh
+python verify_results.py
+python verify_results.py --full
+```
+
+`verify_results.py` runs regression checks without modifying any task script or figure. The default run checks the market setup, the exact transition kernel (checked against an independent enumeration, including both exit probabilities), raw-wealth rewards, floor projection at the grid boundaries, the value-iteration and policy-iteration results, Table 1, the epsilon-greedy reference gaps, and a controlled example confirming first-visit (not every-visit) updates. `--full` also repeats the seeded Monte Carlo runs and checks every Figure 3 checkpoint gap, the greedy choices at the first and last checkpoints, the pilot and both Table 2 rows (about the same runtime as Task 3). The script prints `PASS` for each check and exits with an error if any check fails. It is not required to reproduce the report.
+
 ## Model and reproducibility
 `market.py` defines the common 10-stock market, 40-state wealth grid, four portfolios and utility parameters. Returns are independent across stocks and weeks. Dollar holdings and percentage returns give integer-cent wealth increments, so exit and floor projection are exact even at grid boundaries; the reward uses unprojected wealth. Terminal continuation values are zero. Tasks 1 and 2 enumerate all 1,024 joint outcomes. Task 3 samples independent Bernoulli returns rather than using the enumerated transition probabilities for training. The transition model is used only for exact checkpoint evaluation, the benchmark and the additional exploration reference calculations, not for Monte Carlo training.
 
