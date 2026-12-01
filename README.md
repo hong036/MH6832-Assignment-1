@@ -1,7 +1,7 @@
 # MH6832 Assignment 1 — Portfolio optimization in a binomial market
 
 ## Setup
-Tested with Python 3.13.5. All commands are run from the repository root. No external data or network access is required after installing dependencies.
+Tested with Python 3.14.10. All commands are run from the repository root. No external data or network access is required after installing dependencies.
 
 ```sh
 python -m venv .venv
