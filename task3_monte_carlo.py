@@ -52,7 +52,11 @@ def test(g,eps,seed,n=NTEST):
     return low/n,1-low/n,weeks/n
 
 def main():
-    r,t=model(); v,*_=policy_iteration(r,t)
+    r,t=model(); v,optimal_greedy,_,_=policy_iteration(r,t)
+    # Exact evaluation of epsilon-greedy references around the optimal deterministic policy.
+    for eps in (0.05, 0.20):
+        reference=evaluate(policy(optimal_greedy,eps),r,t)
+        print(f"Exploration reference epsilon={eps:.2f}: gap={v[S0]-reference[S0]:.5f}",flush=True)
     pilot=test(FEAS.argmax(axis=1),.2,2026,1000); print('Pilot (1000, epsilon=.2):',pilot,flush=True)
     fig,ax=plt.subplots(figsize=(6,2.2)); results=[]
     for label,seed,eps,es in [('Exploring starts',101,0,True),('epsilon=0.05',102,.05,False),('epsilon=0.20',103,.2,False)]:
